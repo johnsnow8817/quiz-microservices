@@ -1,0 +1,19 @@
+# Secrets & local overrides (NEVER commit)
+.env
+*.pem
+*.key
+**/application-local.properties
+**/application-secret.properties
+
+# Maven build outputs
+**/target/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+
+# OS / Logs
+.DS_Store
+Thumbs.db
+*.log
