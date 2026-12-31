@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: service-registery
+  namespace: quiz-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: service-registery
+  template:
+    metadata:
+      labels:
+        app: service-registery
+    spec:
+      containers:
+        - name: service-registery
+          image: 2408061999/quiz-service-registery:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8761
+          env:
+            - name: JAVA_OPTS
+              value: "-Xmx256m -Xms128m"
+          resources:
+            limits:
+              memory: "384Mi"
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8761
+            initialDelaySeconds: 20
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-registery
+  namespace: quiz-app
+spec:
+  # Use ClusterIP in cloud production; LoadBalancer exposes http://localhost:8761 locally while learning
+  type: LoadBalancer
+  selector:
+    app: service-registery
+  ports:
+    - port: 8761
+      targetPort: 8761

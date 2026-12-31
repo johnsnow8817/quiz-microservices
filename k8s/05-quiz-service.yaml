@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: quiz-service
+  namespace: quiz-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: quiz-service
+  template:
+    metadata:
+      labels:
+        app: quiz-service
+    spec:
+      initContainers:
+        - name: wait-for-deps
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - until nc -z postgres 5432 && wget -qO- http://service-registery:8761/ >/dev/null 2>&1; do echo "waiting..."; sleep 3; done
+      containers:
+        - name: quiz-service
+          image: 2408061999/quiz-service:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8081
+          envFrom:
+            - configMapRef:
+                name: quiz-config
+            - secretRef:
+                name: quiz-secrets
+          env:
+            - name: JAVA_OPTS
+              value: "-Xmx256m -Xms128m"
+          resources:
+            limits:
+              memory: "384Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: quiz-service
+  namespace: quiz-app
+spec:
+  type: ClusterIP
+  selector:
+    app: quiz-service
+  ports:
+    - port: 8081
+      targetPort: 8081
